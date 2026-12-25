@@ -34,7 +34,7 @@ Figure 1 presents the overall architecture of the system.
 
 <p align="center">
   <img src="images/SLBEF_system_architecture.png"
-       width="800"
+       width="600"
        alt="Overall System Architecture">
 </p>
 
@@ -61,7 +61,7 @@ The application implements multiple security mechanisms to protect user accounts
 - **Password Hashing:** Uses ASP.NET Core `PasswordHasher` to securely hash user passwords before storing them.
 <p align="center">
   <img src="images/authentication_&_authorization.png"
-       width="300"
+       width="250"
        alt="Authentication and Authorization Flow">
 </p>
 
@@ -92,7 +92,7 @@ Endpoints are documented with Swagger/OpenAPI and were tested manually through S
 
 <p align="center">
   <img src="images/SwaggerUI.png"
-       width="850"
+       width="750"
        alt="Swagger API Documentation Overview">
 </p>
 
