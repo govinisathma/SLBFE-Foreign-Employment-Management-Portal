@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+  <Project Path="SLBFE.Shared/SLBFE.Shared.csproj" Id="81d999cd-37e6-4efb-9cb6-7a49d0521eed" />
+  <Project Path="SLBFE_API/SLBFE_API.csproj" />
+  <Project Path="SLBFE_Client/SLBFE_Client.csproj" Id="9ca550ec-ba7f-44f9-99f4-62b25f6fedea" />
+</Solution>

@@ -1,0 +1,1174 @@
+﻿@page
+@model ProfileModel
+@{
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    
+    <div class="d-flex align-items-center gap-3 mb-4">
+
+        <div>
+            <h4>@Model.Profile.Name</h4>
+
+            <small>
+                National ID:
+                <b>@Model.Profile.NationalId</b>
+            </small>
+
+            <br />
+
+            <small>@Model.Profile.Email</small>
+        </div>
+
+    </div>
+
+    <!-- TABS -->
+    <ul class="nav nav-tabs mb-4">
+
+        <li class="nav-item">
+            <button type="button"
+                    id="tab-btn-info"
+                    class="nav-link active-tab"
+                    onclick="openTab('info')">
+                User Info
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button type="button"
+                    id="tab-btn-qualifications"
+                    class="nav-link"
+                    onclick="openTab('qualifications')">
+                Qualifications
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button type="button"
+                    id="tab-btn-status"
+                    class="nav-link"
+                    onclick="openTab('status')">
+                Status
+            </button>
+        </li>
+
+    </ul>
+
+    <!-- USER INFO TAB -->
+    <div id="tab-info" class="tab-content-box">
+
+        <!-- VIEW MODE -->
+        <div id="info-view-mode">
+
+            <div class="mb-3">
+                <label class="fw-bold">Profession</label>
+                <div id="professionDisplay"> @(Model.UserInfo?.Profession ?? "Not provided")</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="fw-bold">Age</label>
+                <div id="ageDisplay">@(Model.UserInfo.Age?.ToString())</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="fw-bold">Address</label>
+                <div id="addressDisplay">@(Model.UserInfo.Address ?? "Not provided")</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="fw-bold">Location</label>
+                <div id="locationDisplay">@(Model.UserInfo.LocationName ?? "Not provided")</div>
+            </div>
+
+            <!-- READ ONLY MAP -->
+            <div id="viewMap"
+                 style="height:300px;border-radius:12px;"
+                 class="mb-3">
+            </div>
+
+            <button class="btn btn-primary"
+                    onclick="enableEditMode()">
+                Edit Profile
+            </button>
+
+        </div>
+
+        <!-- EDIT MODE -->
+        <div id="info-edit-mode" style="display:none;">
+
+            <div class="mb-3">
+                <label>Profession</label>
+
+                <input id="professionInput"
+                       class="form-control"
+                       placeholder="Enter profession" />
+            </div>
+
+            <div class="mb-3">
+                <label>Age</label>
+
+                <input id="ageInput"
+                       type="number"
+                       class="form-control"
+                       placeholder="Enter age" />
+            </div>
+
+            <div class="mb-3">
+                <label>Address</label>
+
+                <input id="addressInput"
+                       class="form-control"
+                       placeholder="Enter address" />
+            </div>
+
+            <!-- LOCATION SEARCH -->
+            <div class="mb-3">
+
+                <label>Location</label>
+
+                <div class="d-flex gap-2">
+
+                    <input id="locationInput"
+                           class="form-control"
+                           placeholder="Search location..." />
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            onclick="searchLocation()">
+                        Search
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- MAP -->
+            <div id="editMap"
+                 style="height:300px;border-radius:12px;"
+                 class="mb-3">
+            </div>
+
+            <!-- HIDDEN COORDINATES -->
+            <input type="hidden" id="latInput" value="@Model.UserInfo.Latitude" />
+            <input type="hidden" id="lngInput" value="@Model.UserInfo.Longitude" />
+
+            <hr />
+
+            <h5>Documents</h5>
+
+            <div class="mb-2">
+                <label>CV</label>
+                <input type="file" id="cvFile" class="form-control" />
+                <button class="btn btn-sm btn-primary mt-1"
+                        onclick="uploadDoc('CV', 'cvFile')">
+                    Upload
+                </button>
+            </div>
+
+            <div class="mb-2">
+                <label>Birth Certificate</label>
+                <input type="file" id="birthFile" class="form-control" />
+                <button class="btn btn-sm btn-primary mt-1"
+                        onclick="uploadDoc('BirthCertificate', 'birthFile')">
+                    Upload
+                </button>
+            </div>
+
+            <div class="mb-2">
+                <label>Passport</label>
+                <input type="file" id="passportFile" class="form-control" />
+                <button class="btn btn-sm btn-primary mt-1"
+                        onclick="uploadDoc('Passport', 'passportFile')">
+                    Upload
+                </button>
+            </div>
+
+            <hr />
+
+            <h5>Emergency Contacts</h5>
+
+            <div id="emergencyContactsContainer">
+
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="mb-2">
+                        <label>Name</label>
+
+                        <input type="text"
+                               class="form-control contact-name"
+                               placeholder="Enter contact name"
+                               required />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Relationship</label>
+
+                        <input type="text"
+                               class="form-control contact-relationship"
+                               placeholder="Mother / Father / Friend / Relative"
+                               required />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Phone Number</label>
+
+                        <input type="text"
+                               class="form-control contact-phone"
+                               placeholder="Enter phone number"
+                               required />
+                    </div>
+
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="addEmergencyContact()">
+                Add Another Contact
+            </button>
+
+            <!-- ACTION BUTTONS -->
+            <div class="d-flex gap-2 mt-3">
+
+                <button class="btn btn-success"
+                        onclick="saveUserInfo()">
+                    Save
+                </button>
+
+                <button class="btn btn-secondary"
+                        onclick="cancelEditMode()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="tab-qualifications"
+         class="tab-content-box"
+         style="display:none">
+
+        <h4 class="mb-4">Qualifications</h4>
+
+        <!-- EDUCATION -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+
+                <h5>Education</h5>
+
+                <div id="educationContainer"></div>
+
+                <button class="btn btn-outline-primary btn-sm mt-2"
+                        onclick="addQualificationCard('Education')">
+                    Add Education
+                </button>
+
+            </div>
+        </div>
+
+        <!-- PROFESSIONAL -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+
+                <h5>Professional</h5>
+
+                <div id="professionalContainer"></div>
+
+                <button class="btn btn-outline-primary btn-sm mt-2"
+                        onclick="addQualificationCard('Professional')">
+                    Add Professional
+                </button>
+
+            </div>
+        </div>
+
+        <!-- EXPERIENCE -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+
+                <h5>Experience</h5>
+
+                <div id="experienceContainer"></div>
+
+                <button class="btn btn-outline-primary btn-sm mt-2"
+                        onclick="addQualificationCard('Experience')">
+                    Add Experience
+                </button>
+
+            </div>
+        </div>
+
+        
+
+    </div>
+
+    <!-- STATUS TAB -->
+    <div id="tab-status" class="tab-content-box" style="display:none">
+
+        <h4 class="mb-3">Document Status</h4>
+
+        <!-- API LOADED CONTENT GOES HERE -->
+        <div id="statusContainer">
+            Loading status...
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+        function openTab(tabName) {
+
+    // hide all tabs
+    document.getElementById("tab-info").style.display = "none";
+    document.getElementById("tab-qualifications").style.display = "none";
+    document.getElementById("tab-status").style.display = "none";
+
+    // remove active from all buttons
+    document.getElementById("tab-btn-info").classList.remove("active-tab");
+    document.getElementById("tab-btn-qualifications").classList.remove("active-tab");
+    document.getElementById("tab-btn-status").classList.remove("active-tab");
+
+    // show selected tab
+    document.getElementById("tab-" + tabName).style.display = "block";
+
+    // set active tab button (THIS is your "moving color")
+    document.getElementById("tab-btn-" + tabName).classList.add("active-tab");
+
+    // API calls
+    if (tabName === "qualifications") {
+    loadQualifications();
+    }
+
+      if (tabName === "status") {
+        loadDocumentStatus();
+    }
+
+     
+}
+
+</script>
+
+<script>
+
+    let editMap;
+    let editMarker;
+    let emergencyContacts = [];
+
+
+        function enableEditMode() {
+
+        document.getElementById("info-view-mode").style.display = "none";
+
+        document.getElementById("info-edit-mode").style.display = "block";
+
+        // PREFILL INPUTS
+
+        document.getElementById("professionInput").value =
+            document.getElementById("professionDisplay").innerText;
+
+        document.getElementById("ageInput").value =
+            document.getElementById("ageDisplay").innerText === "Not provided"
+                ? ""
+                : document.getElementById("ageDisplay").innerText.trim();
+
+        document.getElementById("addressInput").value =
+            document.getElementById("addressDisplay").innerText;
+
+        document.getElementById("locationInput").value =
+            document.getElementById("locationDisplay").innerText;
+
+            // -------------------------
+        // LOAD EMERGENCY CONTACTS
+        // -------------------------
+        const container = document.getElementById("emergencyContactsContainer");
+        container.innerHTML = "";
+
+        (window.emergencyContacts || []).forEach((c, index) => {
+
+            container.insertAdjacentHTML("beforeend", `
+                <div class="border rounded p-3 mb-3">
+
+                    <input class="form-control contact-name mb-2"
+                           value="${c.name || ""}" />
+
+                    <input class="form-control contact-relationship mb-2"
+                           value="${c.relationship || ""}" />
+
+                    <input class="form-control contact-phone"
+                           value="${c.phoneNumber || ""}" />
+
+                </div>
+            `);
+        });
+
+        // If no contacts exist → show empty form
+        if ((window.emergencyContacts || []).length === 0) {
+            container.innerHTML = `
+                <div class="border rounded p-3 mb-3">
+                    <input class="form-control contact-name mb-2" placeholder="Name" />
+                    <input class="form-control contact-relationship mb-2" placeholder="Relationship" />
+                    <input class="form-control contact-phone" placeholder="Phone" />
+                </div>
+            `;
+        }
+
+
+     
+
+        initializeEditMap();
+    }
+
+    // CANCEL EDIT
+    function cancelEditMode() {
+
+        document.getElementById("info-view-mode").style.display = "block";
+
+        document.getElementById("info-edit-mode").style.display = "none";
+    }
+
+    // INITIALIZE LEAFLET MAP
+    function initializeEditMap() {
+
+        if (editMap) {
+            editMap.remove();
+        }
+
+        const lat =
+            parseFloat(document.getElementById("latInput").value) || 7.8731;
+
+        const lng =
+            parseFloat(document.getElementById("lngInput").value) || 80.7718;
+
+        editMap = L.map('editMap').setView([lat, lng], 10);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(editMap);
+
+        editMarker = L.marker([lat, lng]).addTo(editMap);
+
+        // CLICK MAP TO UPDATE LOCATION
+        editMap.on("click", function (e) {
+
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+
+            document.getElementById("latInput").value = lat;
+            document.getElementById("lngInput").value = lng;
+
+            editMarker.setLatLng(e.latlng);
+        });
+
+        setTimeout(() => {
+            editMap.invalidateSize();
+        }, 200);
+    }
+
+    // SEARCH LOCATION
+    async function searchLocation() {
+
+        const query =
+            document.getElementById("locationInput").value;
+
+        if (!query)
+            return;
+
+        const response = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`
+        );
+
+        const data = await response.json();
+
+        if (data.length === 0) {
+            alert("Location not found");
+            return;
+        }
+
+        const lat = parseFloat(data[0].lat);
+        const lng = parseFloat(data[0].lon);
+
+        document.getElementById("latInput").value = lat;
+        document.getElementById("lngInput").value = lng;
+
+        editMap.setView([lat, lng], 13);
+
+        editMarker.setLatLng([lat, lng]);
+    }
+
+    // SAVE USER INFO
+    async function saveUserInfo() {
+
+            const contacts = [];
+
+    document.querySelectorAll("#emergencyContactsContainer > div")
+        .forEach(card => {
+
+            contacts.push({
+                name: card.querySelector(".contact-name").value,
+                relationship: card.querySelector(".contact-relationship").value,
+                phoneNumber: card.querySelector(".contact-phone").value
+            });
+        });
+
+        const dto = {
+
+            profession:
+                document.getElementById("professionInput").value,
+
+            age:
+                Number(document.getElementById("ageInput").value),
+
+            address:
+                document.getElementById("addressInput").value,
+
+            locationName:
+                document.getElementById("locationInput").value,
+
+            latitude:
+                parseFloat(document.getElementById("latInput").value),
+
+            longitude:
+                parseFloat(document.getElementById("lngInput").value),
+
+            emergencyContacts: contacts
+        };
+
+        const response = await fetch(
+            "https://localhost:7082/api/users/me/info",
+            {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dto)
+            });
+
+        if (!response.ok) {
+            alert("Failed to save profile");
+            return;
+        }
+
+        // UPDATE VIEW MODE IMMEDIATELY
+
+        document.getElementById("professionDisplay").innerText =
+            dto.profession || "Not provided";
+
+        document.getElementById("ageDisplay").innerText =
+            dto.age ?? "Not provided";
+
+        document.getElementById("addressDisplay").innerText =
+            dto.address || "Not provided";
+
+        document.getElementById("locationDisplay").innerText =
+            dto.locationName || "Not selected";
+
+        window.emergencyContacts = contacts;
+
+        // EXIT EDIT MODE
+        cancelEditMode();
+
+        alert("Profile updated successfully");
+    }
+
+</script>
+<script>
+
+    async function loadDocumentStatus() {
+
+        const container = document.getElementById("statusContainer");
+
+        container.innerHTML = "Loading status...";
+
+        try {
+
+            const response = await fetch(
+                "https://localhost:7082/api/me/documents",
+                {
+                    credentials: "include"
+                });
+
+            console.log("STATUS:", response.status);
+
+            if (!response.ok) {
+                container.innerHTML = "Failed to load documents";
+                return;
+            }
+
+            const docs = await response.json();
+
+            console.log("DOCS:", docs);
+
+            container.innerHTML = "";
+
+            docs.forEach(doc => {
+
+                const color =
+                    doc.status === "Approved" ? "green" :
+                    doc.status === "Pending" ? "orange" :
+                    doc.status === "Rejected" ? "red" :
+                    "gray";
+
+                const card = document.createElement("div");
+
+                card.className = "card mb-3 p-3 shadow-sm";
+
+                card.style.borderLeft = `6px solid ${color}`;
+
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <strong>${doc.documentType}</strong>
+
+                            <div style="color:${color}">
+                                ${doc.status}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            ${
+                                doc.hasFile
+                                ?
+                                `
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="https://localhost:7082${doc.viewUrl}"
+                                   target="_blank">
+                                   View
+                                </a>
+
+                                <a class="btn btn-sm btn-outline-success"
+                                   href="https://localhost:7082${doc.downloadUrl}">
+                                   Download
+                                </a>
+                                `
+                                :
+                                `<span class="badge bg-secondary">
+                                    Not Uploaded
+                                 </span>`
+                            }
+
+                        </div>
+
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+        }
+        catch (err) {
+
+            console.error("FULL ERROR:", err);
+
+            container.innerHTML = "Error loading documents";
+        }
+    }
+
+</script>
+
+<script>
+        async function uploadDoc(type) {
+
+        let fileInput =
+            type === "CV" ? document.getElementById("cvFile") :
+            type === "Passport" ? document.getElementById("passportFile") :
+            document.getElementById("birthFile");
+
+        const file = fileInput.files[0];
+
+        if (!file) return alert("Select a file");
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("documentType", type);
+
+        const response = await fetch(("https://localhost:7082/api/me/documents"), {
+            method: "POST",
+            body: formData,
+            credentials: "include"
+        });
+
+        if (response.ok) {
+            alert("Uploaded successfully");
+            loadDocumentStatus(); // refresh status tab
+        } else {
+            alert("Upload failed");
+        }
+    }
+</script>
+<script>
+
+    let viewMap;
+
+    function initializeViewMap() {
+
+        const lat =
+            parseFloat(document.getElementById("latInput").value) || 7.8731;
+
+        const lng =
+            parseFloat(document.getElementById("lngInput").value) || 80.7718;
+
+        if (viewMap) {
+            viewMap.remove();
+        }
+
+        viewMap = L.map('viewMap', {
+            dragging: false,
+            zoomControl: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+            touchZoom: false
+        }).setView([lat, lng], 10);
+
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: '© OpenStreetMap contributors'
+            }
+        ).addTo(viewMap);
+
+        L.marker([lat, lng]).addTo(viewMap);
+
+        setTimeout(() => {
+            viewMap.invalidateSize();
+        }, 200);
+    }
+
+    async function loadProfile() {
+
+        const res = await fetch(
+            "https://localhost:7082/api/users/me/info",
+            {
+                credentials: "include"
+            });
+
+        if (!res.ok) {
+            console.log("Failed to load profile");
+            return;
+        }
+
+        const data = await res.json();
+
+        console.log("PROFILE DATA:", data);
+
+        // STORE CONTACTS GLOBALLY
+        window.emergencyContacts =
+            data.emergencyContacts || [];
+
+        // UPDATE COORDINATES
+        document.getElementById("latInput").value =
+            data.latitude || "";
+
+        document.getElementById("lngInput").value =
+            data.longitude || "";
+    }
+
+    // PAGE LOAD
+    window.onload = async function () {
+
+        await loadProfile();
+
+        initializeViewMap();
+    };
+
+</script>
+<script>
+
+    function addEmergencyContact() {
+
+        const container =
+            document.getElementById("emergencyContactsContainer");
+
+        const html = `
+            <div class="border rounded p-3 mb-3">
+
+                <div class="mb-2">
+                    <label>Name</label>
+
+                    <input type="text"
+                           class="form-control contact-name"
+                           placeholder="Enter contact name"
+                           required />
+                </div>
+
+                <div class="mb-2">
+                    <label>Relationship</label>
+
+                    <input type="text"
+                           class="form-control contact-relationship"
+                           placeholder="Mother / Father / Friend"
+                           required />
+                </div>
+
+                <div class="mb-2">
+                    <label>Phone Number</label>
+
+                    <input type="text"
+                           class="form-control contact-phone"
+                           placeholder="Enter phone number"
+                           required />
+                </div>
+
+            </div>
+        `;
+
+        container.insertAdjacentHTML("beforeend", html);
+    }
+
+</script>
+<script>
+    async function loadProfile() {
+
+        const res = await fetch("https://localhost:7082/api/users/me/info", {
+            credentials: "include"
+        });
+
+        if (!res.ok) return;
+
+        const data = await res.json();
+
+        // IMPORTANT: store contacts globally
+        window.emergencyContacts = data.emergencyContacts || [];
+
+        // OPTIONAL: also store lat/lng in hidden inputs for map
+        document.getElementById("latInput").value = data.latitude || "";
+        document.getElementById("lngInput").value = data.longitude || "";
+    }
+</script>
+
+<script>
+
+    // =========================
+    // LOAD QUALIFICATIONS
+    // =========================
+
+    async function loadQualifications() {
+
+        try {
+
+            const response = await fetch(
+                "https://localhost:7082/api/me/qualifications",
+                {
+                    credentials: "include"
+                });
+
+            console.log("LOAD STATUS:", response.status);
+
+            if (!response.ok) {
+                alert("Failed to load qualifications");
+                return;
+            }
+
+            const qualifications = await response.json();
+
+            // CLEAR CONTAINERS
+            document.getElementById("educationContainer").innerHTML = "";
+            document.getElementById("professionalContainer").innerHTML = "";
+            document.getElementById("experienceContainer").innerHTML = "";
+
+            qualifications.forEach(q => {
+                addQualificationCard(q.category, q);
+            });
+
+        } catch (error) {
+
+            console.error(error);
+            alert("Error loading qualifications");
+        }
+    }
+
+    // =========================
+    // ADD CARD
+    // =========================
+
+    function addQualificationCard(category, data = null) {
+
+        let containerId = "";
+
+        if (category === "Education")
+            containerId = "educationContainer";
+
+        else if (category === "Professional")
+            containerId = "professionalContainer";
+
+        else
+            containerId = "experienceContainer";
+
+        const container =
+            document.getElementById(containerId);
+
+        const html = `
+            <div class="border rounded p-3 mb-3 qualification-card"
+                 data-id="${data?.id || ""}">
+
+                <div class="mb-2">
+                    <label>Title</label>
+
+                    <input type="text"
+                           class="form-control qualification-title"
+                           value="${data?.title || ""}"
+                           placeholder="Qualification title" />
+                </div>
+
+                <div class="mb-2">
+                    <label>Institution</label>
+
+                    <input type="text"
+                           class="form-control qualification-institution"
+                           value="${data?.institution || ""}"
+                           placeholder="Institution" />
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-2">
+
+                        <label>Start Year</label>
+
+                        <input type="number"
+                               class="form-control qualification-start"
+                               value="${data?.startYear || ""}" />
+                    </div>
+
+                    <div class="col-md-6 mb-2">
+
+                        <label>End Year</label>
+
+                        <input type="number"
+                               class="form-control qualification-end"
+                               value="${data?.endYear || ""}" />
+                    </div>
+
+                </div>
+
+                <!-- DOCUMENT -->
+                <div class="mb-3">
+
+                    <label>Upload Document</label>
+
+                    <input type="file"
+                           class="form-control qualification-file" />
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="d-flex gap-2">
+
+                    ${
+                        !data
+                        ?
+                        `
+                        <button class="btn btn-success btn-sm"
+                                onclick="saveQualificationCard(this, '${category}')">
+                            Save
+                        </button>
+                        `
+                        :
+                        ""
+                    }
+
+                    <button class="btn btn-danger btn-sm"
+                            onclick="removeQualificationCard(this)">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+        container.insertAdjacentHTML("beforeend", html);
+    }
+
+    // =========================
+    // SAVE QUALIFICATION
+    // =========================
+
+    async function saveQualificationCard(button, category) {
+
+        try {
+
+            const card =
+                button.closest(".qualification-card");
+
+            const dto = {
+
+                category: category,
+
+                title:
+                    card.querySelector(".qualification-title").value,
+
+                institution:
+                    card.querySelector(".qualification-institution").value,
+
+                startYear:
+                    Number(card.querySelector(".qualification-start").value),
+
+                endYear:
+                    card.querySelector(".qualification-end").value
+                        ? Number(card.querySelector(".qualification-end").value)
+                        : null
+            };
+
+            // SAVE QUALIFICATION
+
+            const response = await fetch(
+                "https://localhost:7082/api/me/qualifications",
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(dto)
+                });
+
+            console.log("SAVE STATUS:", response.status);
+
+            if (!response.ok) {
+
+                const errorText = await response.text();
+
+                console.log(errorText);
+
+                alert("Failed to save qualification");
+
+                return;
+            }
+
+            // DOCUMENT UPLOAD
+
+            const fileInput =
+                card.querySelector(".qualification-file");
+
+            if (fileInput.files.length > 0) {
+
+                const formData = new FormData();
+
+                formData.append(
+                    "file",
+                    fileInput.files[0]
+                );
+
+                let docType = 0;
+
+                if (category === "Education")
+                    docType = 3;
+
+                else if (category === "Professional")
+                    docType = 4;
+
+                else
+                    docType = 5;
+
+                formData.append("DocumentType", docType);
+
+                const docResponse = await fetch(
+                    "https://localhost:7082/api/me/documents",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        body: formData
+                    });
+
+                console.log("DOCUMENT STATUS:", docResponse.status);
+
+                if (!docResponse.ok) {
+
+                    alert("Qualification saved but document upload failed");
+
+                    return;
+                }
+            }
+
+            alert("Qualification saved successfully");
+
+            loadQualifications();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Error saving qualification");
+        }
+    }
+
+    // =========================
+    // DELETE QUALIFICATION
+    // =========================
+
+    async function removeQualificationCard(button) {
+
+        try {
+
+            const card =
+                button.closest(".qualification-card");
+
+            const qualificationId =
+                card.dataset.id;
+
+            // UNSAVED CARD
+            if (!qualificationId) {
+
+                card.remove();
+
+                return;
+            }
+
+            // DELETE FROM BACKEND
+
+            const qResponse = await fetch(
+                `https://localhost:7082/api/me/qualifications/${qualificationId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include"
+                });
+
+            console.log("DELETE STATUS:", qResponse.status);
+
+            const text = await qResponse.text();
+
+            console.log(text);
+
+            if (!qResponse.ok) {
+
+                alert("Delete failed");
+
+                return;
+            }
+
+            // REMOVE ONLY AFTER SUCCESS
+
+            card.remove();
+
+            alert("Qualification deleted successfully");
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Error deleting qualification");
+        }
+    }
+
+    // =========================
+    // INITIAL LOAD
+    // =========================
+
+    loadQualifications();
+
+</script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>

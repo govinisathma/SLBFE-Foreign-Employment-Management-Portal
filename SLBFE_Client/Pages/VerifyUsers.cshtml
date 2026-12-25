@@ -1,0 +1,141 @@
+﻿@page
+@model VerifyUsersModel
+
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Verify Users";
+
+    var role =
+        User.FindFirst(ClaimTypes.Role)?.Value;
+
+    var isVerified =
+        User.FindFirst("IsVerified")?.Value == "True";
+}
+
+@if (role != "InternalOfficer" || !isVerified)
+{
+    <div class="alert alert-danger">
+        You are not authorized.
+    </div>
+}
+else
+{
+    <form id="antiForgeryForm">
+        @Html.AntiForgeryToken()
+    </form>
+    <h3 class="mb-4">
+        Verify User Accounts
+    </h3>
+
+    @if (Model.Users == null || !Model.Users.Data.Any())
+    {
+        <div class="alert alert-info">
+            No pending users found.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+
+            @foreach (var u in Model.Users.Data)
+            {
+                <div class="col-md-6">
+
+                    <div class="card shadow-sm p-3">
+
+                        <h5>@u.Name</h5>
+
+                        <p class="text-muted mb-1">
+                            @u.Email
+                        </p>
+
+                        <p class="mb-3">
+                            <strong>National ID:</strong>
+                            @u.NationalId
+                        </p>
+
+                        <div class="d-flex gap-2">
+
+                            <button class="btn btn-success btn-sm"
+                                    onclick="verifyUser(@u.Id, true, this)">
+                                Approve
+                            </button>
+
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="verifyUser(@u.Id, false, this)">
+                                Reject
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- PAGINATION -->
+
+        <div class="mt-4 d-flex gap-2">
+
+            <a class="btn btn-secondary @(Model.Users.Page <= 1 ? "disabled" : "")"
+                   asp-page="/VerifyUsers"
+                   asp-route-currentPage="@(Model.Users.Page - 1)">
+                Previous
+            </a>
+
+            <span class="align-self-center">
+                Page @Model.Users.Page of @Model.Users.TotalPages
+            </span>
+
+            <a class="btn btn-secondary @(Model.Users.Page >= Model.Users.TotalPages ? "disabled" : "")"
+                   asp-page="/VerifyUsers"
+                   asp-route-currentPage="@(Model.Users.Page + 1)">
+                Next
+            </a>
+
+        </div>
+    }
+
+    <script>
+
+        async function verifyUser(id, status, button) {
+
+            const token =
+                document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                ).value;
+
+            const response = await fetch(
+                `?handler=Verify&id=${id}&status=${status}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken": token
+                    }
+                });
+
+            if (!response.ok) {
+                alert(`Request failed (${response.status})`);
+                return;
+            }
+
+            const result = await response.json();
+
+            if (!result.success) {
+                alert("Failed");
+                return;
+            }
+
+            button.closest(".col-md-6").remove();
+
+            // Reload page if no cards remain
+            if (document.querySelectorAll(".col-md-6").length === 0) {
+                location.reload();
+            }
+        }
+
+    </script>
+}

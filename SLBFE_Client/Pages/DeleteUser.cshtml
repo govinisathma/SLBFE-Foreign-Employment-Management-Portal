@@ -1,0 +1,154 @@
+﻿@page
+@model DeleteUserModel
+
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Delete User";
+
+    var role =
+        User.FindFirst(ClaimTypes.Role)?.Value;
+
+    var isVerified =
+        User.FindFirst("IsVerified")?.Value == "True";
+}
+
+@if (role != "InternalOfficer" || !isVerified)
+{
+    <div class="alert alert-danger">
+        You are not authorized.
+    </div>
+}
+else
+{
+    <form>
+        @Html.AntiForgeryToken()
+    </form>
+
+    <div class="container mt-5">
+
+        <div class="card shadow-sm border-danger">
+
+            <div class="card-header bg-danger text-white">
+                Deactivate User Account
+            </div>
+
+            <div class="card-body">
+
+                <label class="form-label">
+                    National ID
+                </label>
+
+                <input type="text"
+                       id="nationalId"
+                       class="form-control"
+                       placeholder="Enter National ID" />
+
+                <button class="btn btn-danger mt-3"
+                        onclick="showConfirm()"
+                        type="button">
+                    Delete User
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+
+    <div class="modal fade"
+         id="confirmModal"
+         tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Confirm Deletion
+                    </h5>
+
+                </div>
+
+                <div class="modal-body">
+
+                    Are you sure you want to deactivate
+                    this account?
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button class="btn btn-danger"
+                            onclick="deleteUser()">
+                        Confirm
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function showConfirm() {
+
+            const modal =
+                new bootstrap.Modal(
+                    document.getElementById(
+                        "confirmModal"));
+
+            modal.show();
+        }
+
+        async function deleteUser() {
+
+            const nationalId =
+                document.getElementById(
+                    "nationalId").value;
+
+            const token =
+                document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                ).value;
+
+            const response =
+                await fetch(
+                    `?handler=Delete&nationalId=${nationalId}`,
+                    {
+                        method: "POST",
+                        headers:
+                        {
+                            "RequestVerificationToken":
+                                token
+                        }
+                    });
+
+            const result =
+                await response.json();
+
+            if (!result.success)
+            {
+                alert("Deletion failed");
+                return;
+            }
+
+            alert("User deactivated");
+
+            location.reload();
+        }
+
+    </script>
+}

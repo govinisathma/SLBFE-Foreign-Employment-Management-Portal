@@ -1,0 +1,58 @@
+﻿@page
+@model SearchJobSeekersModel
+
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Job Seeker Profile";
+
+    var role =
+        User.FindFirst(ClaimTypes.Role)?.Value;
+
+    var isVerified =
+        User.FindFirst("IsVerified")?.Value == "True";
+}
+
+@if (role != "InternalOfficer" || !isVerified)
+{
+    <div class="alert alert-danger mt-4">
+        You are not authorized to access this page.
+    </div>
+}
+else
+{
+
+<h3 class="mb-4">
+    Search Job Seeker
+</h3>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<form method="post">
+
+    <div class="card shadow-sm p-4">
+
+        <label class="form-label">
+            National ID
+        </label>
+
+        <input type="text"
+               name="nationalId"
+               class="form-control"
+               placeholder="Enter National ID" />
+
+        <button type="submit"
+                class="btn btn-primary mt-3">
+            Search
+        </button>
+
+    </div>
+
+</form>
+    
+}

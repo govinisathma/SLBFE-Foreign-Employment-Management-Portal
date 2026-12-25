@@ -1,0 +1,133 @@
+﻿@page
+@model InternalOfficersModel
+
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Verify SLBFE Officers";
+
+    var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+    var isVerified =
+        User.FindFirst("IsVerified")?.Value == "True";
+
+    var isAdmin =
+        User.FindFirst("IsAdmin")?.Value == "True";
+}
+
+@if (role != "InternalOfficer" || !isVerified || !isAdmin)
+{
+    <div class="alert alert-danger mt-4">
+        You are not authorized to access this page.
+    </div>
+}
+else
+{
+    <h3 class="mb-4">
+        Verify SLBFE Officers
+    </h3>
+
+    <div class="row g-3">
+
+        @foreach (var u in Model.Officers!.Data)
+        {
+            <div class="col-md-6">
+
+                <div class="card shadow-sm p-3">
+
+                    <h5>@u.Name</h5>
+
+                    <p class="text-muted mb-3">
+                        @u.Email
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>National ID:</strong>
+                        @u.NationalId
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Role:</strong>
+                        @u.Role
+                    </p>
+
+                    <div class="d-flex gap-2">
+
+                        <button class="btn btn-success btn-sm"
+                                onclick="verifyOfficer(@u.Id, true, this)">
+                            Approve
+                        </button>
+
+                        <button class="btn btn-danger btn-sm"
+                                onclick="verifyOfficer(@u.Id, false, this)">
+                            Reject
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="mt-4 d-flex gap-2">
+
+        @if (Model.Officers!.Page > 1)
+        {
+            <a class="btn btn-secondary"
+                   asp-page="Admin/InternalOfficers"
+                   asp-route-currentPage="@(Model.Officers.Page - 1)">
+                Previous
+            </a>
+        }
+
+        @if (Model.Officers.Page < Model.Officers.TotalPages)
+        {
+            <a class="btn btn-secondary"
+                   asp-page="Admin/InternalOfficers"
+                   asp-route-currentPage="@(Model.Officers.Page + 1)">
+                Next
+            </a>
+        }
+
+    </div>
+    <form method="post">
+        @Html.AntiForgeryToken()
+    </form>
+    <script>
+        
+
+        async function verifyOfficer(id, status, button) {
+
+                        const token =
+                document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                ).value;
+
+            const response = await fetch(
+                `?handler=Verify&id=${id}&status=${status}`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "RequestVerificationToken": token
+                    }
+                });
+
+            const result = await response.json();
+
+            if (!result.success) {
+
+                alert("Failed to verify officer");
+                return;
+            }
+
+            // REMOVE CARD
+            button.closest(".col-md-6").remove();
+        }
+
+    </script>
+}

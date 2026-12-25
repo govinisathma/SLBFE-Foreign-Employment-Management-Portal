@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SLBFE</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <!-- 🔷 NAVBAR -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+            <div class="container">
+
+                <!-- Logo -->
+                <a class="navbar-brand d-flex align-items-center" asp-page="/Index">
+                    <img src="/images/earth-globe-icon-free-vector.jpg" width="40" class="me-2" />
+                    <strong>SLBFE</strong>
+                </a>
+
+                <!-- Mobile toggle -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- MENU -->
+                <div class="collapse navbar-collapse" id="navMenu">
+
+                    @using SLBFE_Client.Helpers
+
+@{
+                        var token = Context.Request.Cookies["JWT"];
+                        var role = !string.IsNullOrEmpty(token) ? JwtHelper.GetRole(token) : null;
+                    }
+
+                    <ul class="navbar-nav ms-auto">
+
+                        @if (string.IsNullOrEmpty(token))
+                        {
+                            <!-- BEFORE LOGIN -->
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Index">Home</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Complaints/Create">
+                                    Complaints
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Account/Login">
+                                    Login
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- JOB SEEKER -->
+                            @if (role == "JobSeeker")
+                            {
+                                <li class="nav-item">
+
+                                    @{
+                                        var isProfilePage =
+                                            Context.Request.Path.StartsWithSegments("/Profile");
+
+                                        var isDashboardPage =
+                                            Context.Request.Path.StartsWithSegments("/Dashboard");
+                                    }
+
+                                    @if (isProfilePage)
+                                    {
+                                        <a class="nav-link" asp-page="/Dashboard">
+                                            Dashboard
+                                        </a>
+                                    }
+                                    else if (isDashboardPage)
+                                    {
+                                        <a class="nav-link" asp-page="/Profile">
+                                            Profile
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a class="nav-link" asp-page="/Dashboard">
+                                            Dashboard
+                                        </a>
+                                    }
+
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Complaints/Create">
+                                        Complaints
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- INTERNAL OFFICER -->
+                            @if (role == "InternalOfficer")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Dashboard">
+                                        Dashboard
+                                    </a>
+                                </li>
+
+                            }
+
+                            <!-- FOREIGN OFFICE -->
+                            @if (role == "ForeignOffice")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Dashboard">
+                                        Dashboard
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- ALWAYS SHOW LOGOUT -->
+                            <li class="nav-item">
+                                <form method="post"
+                                      asp-page="/Account/Logout"
+                                      style="display:inline;">
+
+                                    <button type="submit"
+                                            class="btn btn-danger ms-2">
+                                        Logout
+                                    </button>
+
+                                </form>
+                            </li>
+                        }
+
+                    </ul>
+
+
+</div>
+</div>
+</nav>
+</header>
+
+<!-- 🔷 MAIN CONTENT -->
+<div class="container mt-4">
+    <main role="main">
+        @RenderBody()
+    </main>
+</div>
+
+<!-- 🔷 FOOTER -->
+<footer class="bg-dark text-white mt-5">
+    <div class="container text-center py-3">
+        <p class="mb-1">
+            © 2026 SLBFE - Sri Lanka Bureau of Foreign Employment
+        </p>
+        <small>
+            Connecting Sri Lankan talent with global opportunities
+        </small>
+    </div>
+</footer>
+
+<!-- 🔷 SCRIPTS -->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+
+@await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

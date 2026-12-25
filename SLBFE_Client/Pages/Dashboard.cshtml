@@ -1,0 +1,253 @@
+﻿@page
+@model DashboardModel
+
+@using SLBFE_Client.Helpers
+@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+    var isVerified =
+        User.FindFirst("IsVerified")?.Value == "True";
+
+    var isAdmin =
+        User.FindFirst("IsAdmin")?.Value == "True";
+
+    
+}
+
+@if (role == "JobSeeker")
+{
+    <div class="container mt-4">
+
+        <!-- HEADER -->
+        <div class="mb-4">
+            <h2 class="fw-bold text-primary">
+                Job Seeker Dashboard
+            </h2>
+
+            <p class="text-muted">
+                Manage your profile, documents, and application progress in one place.
+            </p>
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body p-4">
+
+                <!-- SECTION TITLE -->
+                <div class="mb-4 pb-2 border-bottom">
+                    <h4 class="fw-semibold text-dark">
+                        Important Instructions
+                    </h4>
+                </div>
+
+                <div class="row">
+
+                    <!-- LEFT -->
+                    <div class="col-md-6 mb-3">
+
+                        <div class="p-3 rounded bg-light border-start border-primary border-3">
+
+                            <h5 class="fw-semibold text-primary mb-3">
+                                Before Applying
+                            </h5>
+
+                            <ul class="text-muted mb-0">
+                                <li class="mb-2">
+                                    Upload all required documents including Birth Certificate, CV, passport copies, and qualification certificates.
+                                </li>
+
+                                <li class="mb-2">
+                                    Ensure your passport validity exceeds 6 months.
+                                </li>
+
+                                <li class="mb-2">
+                                    Keep your profile information accurate and updated.
+                                </li>
+
+                                <li>
+                                    Use clear and readable scanned copies.
+                                </li>
+                            </ul>
+
+                        </div>
+                    </div>
+
+                    <!-- RIGHT -->
+                    <div class="col-md-6 mb-3">
+
+                        <div class="p-3 rounded bg-light border-start border-warning border-3">
+
+                            <h5 class="fw-semibold text-warning mb-3">
+                                Track Your Progress
+                            </h5>
+
+                            <ul class="text-muted mb-0">
+
+                                <li class="mb-2">
+                                    Monitor document approval status regularly.
+                                </li>
+
+                                <li class="mb-2">
+                                    Re-upload rejected documents after corrections.
+                                </li>
+
+                                <li class="mb-2">
+                                    Submit complaints if you encounter issues.
+                                </li>
+
+                                <li>
+                                    Check updates and notifications frequently.
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="mt-4 p-3 rounded bg-white border">
+
+                    <h5 class="mb-2 fw-bold">
+                        🌍 Safe Foreign Employment Starts Here
+                    </h5>
+
+                    <p class="mb-0 text-muted">
+                        Complete your profile and upload verified documents to speed up your approval process.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+else if (role == "ForeignOfficer" && isVerified)
+{
+    <!-- SINGLE MAIN ACTION -->
+    <div class="card shadow-sm p-4">
+        <h4>Foreign Office Tools</h4>
+
+        <a class="btn btn-primary mt-3"></a>
+    </div>
+}
+else if (role == "InternalOfficer" && isVerified)
+{
+    <div class="row g-3">
+
+        <!-- SEARCH -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h5>Search Job Seekers</h5>
+                <p class="text-muted">Search using National ID</p>
+                <a asp-page="/SearchJobSeekers"
+                       class="btn btn-primary btn-sm">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- VERIFY USERS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+
+                <h5>Verify Accounts</h5>
+
+                <p class="text-muted">
+                    Approve or reject user registrations
+                </p>
+
+                <a asp-page="/VerifyUsers"
+                       class="btn btn-success btn-sm">
+                    Open
+                </a>
+
+            </div>
+        </div>
+
+        <!-- DOCUMENTS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h5>Verify Documents</h5>
+                <p class="text-muted">Approve/Reject submitted documents</p>
+                <a asp-page="/Documents"
+                       class="btn btn-warning btn-sm">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- COMPLAINTS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h5>Complaints</h5>
+                <p class="text-muted">View and respond to complaints</p>
+
+                <a asp-page="/Complaints"
+                   class="btn btn-info btn-sm">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        <!-- DELETE USERS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 border-danger">
+                <h5 class="text-danger">Delete Accounts</h5>
+                <p class="text-muted">Remove inactive users</p>
+                <a asp-page="/DeleteUser"
+                       class="btn btn-danger btn-sm">
+                    Open
+                </a>
+            </div>
+        </div>
+
+        @if (isAdmin)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm p-3 border-dark">
+
+                    <h5 class="text-dark">
+                        Verify SLBFE Officers
+                    </h5>
+
+                 
+                    <a asp-page="/Admin/InternalOfficers"
+                           class="btn btn-dark btn-sm">
+                        Open
+                    </a>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm p-3 border-dark">
+
+                    <h5 style="color: #495057;">
+                        Verify Foreign officers
+                    </h5>
+
+
+                    <a asp-page="/Admin/ForeignOfficers"
+                           class="btn btn-secondary btn-sm">
+                        Open
+                    </a>
+
+                </div>
+            </div>
+        }
+
+    </div>
+}
+

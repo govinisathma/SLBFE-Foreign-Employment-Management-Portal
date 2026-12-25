@@ -1,0 +1,94 @@
+﻿@page
+@model RegisterModel
+
+<h2>Register</h2>
+
+<form method="post">
+
+    <!-- ROLE -->
+    <div class="mb-3">
+        <label asp-for="Register.Role"></label>
+        <select asp-for="Register.Role" class="form-control" id="roleSelect">
+            <option value="">Select Role</option>
+            <option value="0">Job Seeker</option>
+            <option value="1">Internal Officer</option>
+            <option value="2">Foreign Officer</option>
+        </select>
+        <span asp-validation-for="Register.Role" class="text-danger"></span>
+    </div>
+
+    <!-- NAME -->
+    <div class="mb-3">
+        <label asp-for="Register.Name"></label>
+        <input asp-for="Register.Name" class="form-control" />
+        <span asp-validation-for="Register.Name" class="text-danger"></span>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="mb-3">
+        <label asp-for="Register.Email"></label>
+        <input asp-for="Register.Email" class="form-control" />
+        <span asp-validation-for="Register.Email" class="text-danger"></span>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="mb-3">
+        <label asp-for="Register.Password"></label>
+        <input asp-for="Register.Password" type="password" class="form-control" />
+        <span asp-validation-for="Register.Password" class="text-danger"></span>
+    </div>
+
+    <!-- NATIONAL ID -->
+    <div class="mb-3" id="nationalIdField">
+        <label asp-for="Register.NationalId"></label>
+        <input asp-for="Register.NationalId" class="form-control" />
+    </div>
+
+    <!-- AFFILIATION -->
+    <div class="mb-3" id="affiliationField">
+        <label asp-for="Register.Affiliation"></label>
+        <input asp-for="Register.Affiliation" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Register
+    </button>
+
+</form>
+
+<!-- SCRIPTS -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+
+            function toggleFields() {
+                var role = $("#roleSelect").val();
+
+                // default show all
+                $("#nationalIdField").show();
+                $("#affiliationField").show();
+
+                // Job Seeker → hide affiliation
+                if (role == "0") {
+                    $("#affiliationField").hide();
+                }
+
+                // Foreign Officer → hide National ID
+                if (role == "2") {
+                    $("#nationalIdField").hide();
+                }
+            }
+
+            // run on page load
+            toggleFields();
+
+            // run on change
+            $("#roleSelect").change(function () {
+                toggleFields();
+            });
+
+        });
+    </script>
+}

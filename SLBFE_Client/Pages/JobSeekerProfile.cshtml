@@ -1,0 +1,463 @@
+﻿@page
+@model JobSeekerProfileModel
+
+@using System.Security.Claims
+@using SLBFE.Shared.Enums
+
+@{
+    ViewData["Title"] = "Job Seeker Profile";
+
+    var role =
+        User.FindFirst(ClaimTypes.Role)?.Value;
+
+    var isVerified =
+        User.FindFirst("IsVerified")?.Value == "True";
+}
+
+@if (role != "InternalOfficer" || !isVerified)
+{
+    <div class="alert alert-danger mt-4">
+        You are not authorized to access this page.
+    </div>
+}
+else
+{
+   
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<h2 class="mb-3">
+    @Model.UserInfo?.Name
+</h2>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <strong>National ID</strong>
+                <br />
+                @Model.UserInfo?.NationalId
+            </div>
+
+            <div class="col-md-4">
+                <strong>Email</strong>
+                <br />
+                @Model.UserInfo?.Email
+            </div>
+
+            <div class="col-md-4">
+                <strong>Profession</strong>
+                <br />
+                @Model.UserInfo?.Profession
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<ul class="nav nav-tabs" id="profileTabs">
+
+    <li class="nav-item">
+
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#userinfo">
+
+            User Info
+
+        </button>
+
+    </li>
+
+    <li class="nav-item">
+
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#qualifications">
+
+            Qualifications
+
+        </button>
+
+    </li>
+
+    <li class="nav-item">
+
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#status">
+
+            Status
+
+        </button>
+
+    </li>
+
+</ul>
+
+<div class="tab-content border border-top-0 p-4 bg-white">
+
+    <!-- USER INFO TAB -->
+
+    <div class="tab-pane fade show active"
+         id="userinfo">
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <div class="card shadow-sm mb-3">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Personal Information
+                        </h5>
+
+                        <p>
+                            <strong>Profession:</strong>
+                            @Model.UserInfo?.Profession
+                        </p>
+
+                        <p>
+                            <strong>Address:</strong>
+                            @Model.UserInfo?.Address
+                        </p>
+
+                        <p>
+                            <strong>Age:</strong>
+
+                            @(
+                                Model.UserInfo != null
+                                ? DateTime.Today.Year
+                                    - Model.UserInfo.DateOfBirth.Year
+                                : 0
+                             )
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="card shadow-sm">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Emergency Contacts
+                        </h5>
+
+                        @if (Model.UserInfo?.EmergencyContacts != null &&
+                             Model.UserInfo.EmergencyContacts.Any())
+                        {
+                            @foreach (var contact in Model.UserInfo.EmergencyContacts)
+                            {
+                                <div class="border rounded p-3 mb-2">
+
+                                    <p class="mb-1">
+                                        <strong>Name:</strong>
+                                        @contact.Name
+                                    </p>
+
+                                    <p class="mb-1">
+                                        <strong>Relationship:</strong>
+                                        @contact.Relationship
+                                    </p>
+
+                                    <p class="mb-0">
+                                        <strong>Phone:</strong>
+                                        @contact.PhoneNumber
+                                    </p>
+
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">
+                                No emergency contacts available.
+                            </p>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MAP -->
+
+        <div class="card shadow-sm mt-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">
+                    Current Location
+                </h5>
+
+                <div id="map"
+                     style="height:400px;">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- QUALIFICATIONS TAB -->
+
+    <div class="tab-pane fade"
+         id="qualifications">
+
+            
+            @foreach (var q in Model.Qualifications!)
+            {
+                <p>
+                    @q.Title
+                    -
+                    @((int)q.Category)
+                    -
+                    @q.Category
+                </p>
+            }
+
+        <div class="row">
+
+            <!-- EDUCATIONAL -->
+
+            <div class="col-md-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Educational
+                        </h5>
+
+                        @foreach (var q in Model.Qualifications!
+                                .Where(x => x.Category == QualificationType.Education))
+                        {
+                            <div class="border rounded p-2 mb-2">
+
+                                <strong>@q.Title</strong>
+
+                                <br />
+
+                                @q.Institution
+
+                                <br />
+
+                                @q.StartYear -
+                                @q.EndYear
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PROFESSIONAL -->
+
+            <div class="col-md-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Professional
+                        </h5>
+
+                        @foreach (var q in Model.Qualifications!
+                                .Where(x => x.Category == QualificationType.Professional))
+                        {
+                            <div class="border rounded p-2 mb-2">
+
+                                <strong>@q.Title</strong>
+
+                                <br />
+
+                                @q.Institution
+
+                                <br />
+
+                                @q.StartYear -
+                                @q.EndYear
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- EXPERIENCE -->
+
+            <div class="col-md-4">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Experience
+                        </h5>
+
+                        @foreach (var q in Model.Qualifications!
+                                .Where(x => x.Category == QualificationType.Experience))
+                        {
+                            <div class="border rounded p-2 mb-2">
+
+                                <strong>@q.Title</strong>
+
+                                <br />
+
+                                @q.Institution
+
+                                <br />
+
+                                @q.StartYear -
+                                @q.EndYear
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- STATUS TAB -->
+
+    <div class="tab-pane fade"
+         id="status">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <table class="table table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Document Type</th>
+
+                            <th>Status</th>
+
+                            <th>View</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var doc in Model.Documents!)
+                        {
+                            <tr>
+
+                                <td>
+                                    @doc.DocumentType
+                                </td>
+
+                                <td>
+                                    @doc.Status
+                                </td>
+
+                                <td>
+
+                                    @if (doc.HasFile)
+                                    {
+                                        <a href="https://localhost:7082@doc.ViewUrl"
+                                           target="_blank"
+                                           class="btn btn-primary btn-sm">
+
+                                            View
+
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Not Uploaded
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+@if (Model.UserInfo?.Latitude != null &&
+     Model.UserInfo?.Longitude != null)
+{
+    <script>
+
+        const map =
+            L.map('map')
+            .setView(
+                [
+                    @Model.UserInfo.Latitude,
+                    @Model.UserInfo.Longitude
+                ],
+                13
+            );
+
+        L.tileLayer(
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                maxZoom: 19
+            }
+        ).addTo(map);
+
+        L.marker(
+            [
+                @Model.UserInfo.Latitude,
+                @Model.UserInfo.Longitude
+            ])
+        .addTo(map);
+
+    </script>
+}
+}

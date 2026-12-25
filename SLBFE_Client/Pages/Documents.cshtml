@@ -1,0 +1,123 @@
+﻿@page
+@model DocumentsModel
+
+<h2 class="mb-4">Pending Documents</h2>
+
+<div id="documentsContainer" class="row g-3">
+</div>
+
+<div class="mt-4 d-flex gap-2">
+    <button class="btn btn-secondary"
+            onclick="previousPage()">
+        Previous
+    </button>
+
+    <button class="btn btn-secondary"
+            onclick="nextPage()">
+        Next
+    </button>
+</div>
+
+<script>
+
+    let currentPage = 1;
+
+    async function loadDocuments() {
+
+        const response = await fetch(
+            `https://localhost:7082/api/internal/documents?status=Pending&page=${currentPage}&pageSize=10`,
+            {
+                credentials: "include"
+            });
+
+        if (!response.ok) {
+            alert("Failed to load documents");
+            return;
+        }
+
+        const result = await response.json();
+
+        const container =
+            document.getElementById("documentsContainer");
+
+        container.innerHTML = "";
+
+        result.data.forEach(doc => {
+
+            container.innerHTML += `
+                <div class="col-md-6">
+
+                    <div class="card shadow-sm p-3">
+
+                        <h5>${doc.documentType}</h5>
+
+                        <p class="mb-1">
+                            <strong>User:</strong>
+                            ${doc.userName}
+                        </p>
+
+                        <p class="text-muted">
+                            ${doc.userEmail}
+                        </p>
+
+                        <div class="d-flex gap-2 mt-3">
+
+                            <a href="https://localhost:7082${doc.viewUrl}"
+                               target="_blank"
+                               class="btn btn-primary btn-sm">
+                                View
+                            </a>
+
+                            <button class="btn btn-success btn-sm"
+                                    onclick="updateStatus(${doc.id}, 'Approved', this)">
+                                Approve
+                            </button>
+
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="updateStatus(${doc.id}, 'Rejected', this)">
+                                Reject
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+        });
+    }
+
+    async function updateStatus(id, status, button) {
+
+        const response = await fetch(
+            `https://localhost:7082/api/documents/${id}?status=${status}`,
+            {
+                method: "PATCH",
+                credentials: "include"
+            });
+
+        if (!response.ok) {
+            alert("Failed to update status");
+            return;
+        }
+
+        // REMOVE CARD AFTER SUCCESS
+        button.closest(".col-md-6").remove();
+    }
+
+    function nextPage() {
+        currentPage++;
+        loadDocuments();
+    }
+
+    function previousPage() {
+
+        if (currentPage > 1) {
+            currentPage--;
+            loadDocuments();
+        }
+    }
+
+    loadDocuments();
+
+</script>
