@@ -34,7 +34,7 @@ Figure 1 presents the overall architecture of the system.
 <h3 align="center">Overall System Architecture</h3>
 
 <p align="center">
-  <img src="docs/images/system-architecture.png"
+  <img src="docs/images/SLBEFsystem-architecture.png"
        width="800"
        alt="Overall System Architecture">
 </p>
@@ -64,7 +64,7 @@ The application implements multiple security mechanisms to protect user accounts
 <h3 align="center">Authentication and Authorization</h3>
 
 <p align="center">
-  <img src="docs/images/authentication-flow.png"
+  <img src="docs/images/authentication_&_authorization.png"
        width="700"
        alt="Authentication and Authorization Flow">
 </p>
@@ -92,7 +92,17 @@ The following engineering decisions were made to improve maintainability, data i
 ## API Documentation and Testing
 
 Endpoints are documented with Swagger/OpenAPI and were tested manually through Swagger UI, with database state checks.
+<h3 align="center">Swagger API Documentation</h3>
 
+<p align="center">
+  <img src="docs/images/swaggerUI.png"
+       width="850"
+       alt="Swagger API Documentation Overview">
+</p>
+
+<p align="center">
+  <em>Figure 3. API endpoint documentation using Swagger UI.</em>
+</p>
 
 ## Screenshots
 
