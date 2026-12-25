@@ -34,7 +34,7 @@ Figure 1 presents the overall architecture of the system.
 <h3 align="center">Overall System Architecture</h3>
 
 <p align="center">
-  <img src="docs/images/SLBEFsystem-architecture.png"
+  <img src="images/SLBEF_system_architecture.png"
        width="800"
        alt="Overall System Architecture">
 </p>
@@ -42,7 +42,6 @@ Figure 1 presents the overall architecture of the system.
 <p align="center">
   <em>Figure 1. Overall architecture of the SLBFE Foreign Employment Management Portal.</em>
 </p>
-
 The solution consists of three projects, each responsible for a distinct part of the application:
 
 | Project | Responsibility |
@@ -64,8 +63,8 @@ The application implements multiple security mechanisms to protect user accounts
 <h3 align="center">Authentication and Authorization</h3>
 
 <p align="center">
-  <img src="docs/images/authentication_&_authorization.png"
-       width="700"
+  <img src="images/authentication_&_authorization_process.png"
+       width="300"
        alt="Authentication and Authorization Flow">
 </p>
 
@@ -95,7 +94,7 @@ Endpoints are documented with Swagger/OpenAPI and were tested manually through S
 <h3 align="center">Swagger API Documentation</h3>
 
 <p align="center">
-  <img src="docs/images/swaggerUI.png"
+  <img src="images/SwaggerUI.png"
        width="850"
        alt="Swagger API Documentation Overview">
 </p>
@@ -113,16 +112,16 @@ Endpoints are documented with Swagger/OpenAPI and were tested manually through S
     <td align="center"><strong>Admin Dashboard</strong></td>
   </tr>
   <tr>
-    <td><img src="docs/images/home.png" width="300"></td>
-    <td><img src="docs/images/profile.png" width="300"></td>
-    <td><img src="docs/images/admin-dashboard.png" width="300"></td>
+    <td><img src="images/Homepage.png" width="300"></td>
+    <td><img src="images/profile.png" width="300"></td>
+    <td><img src="images/admin-dashboard.png" width="300"></td>
   </tr>
   <tr>
     <td colspan="3" align="center"><strong>Document Management and Approval</strong></td>
   </tr>
   <tr>
     <td colspan="3" align="center">
-      <img src="docs/images/document-approval.png" width="600">
+      <img src="images/document-approval.png" width="600">
     </td>
   </tr>
 </table>
