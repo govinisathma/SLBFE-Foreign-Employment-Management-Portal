@@ -31,7 +31,6 @@ A decoupled web system designed for the Sri Lanka Bureau of Foreign Employment (
 - Foreign officers: search verified candidates by qualification
 ##  System Architecture
 Figure 1 presents the overall architecture of the system.
-<h3 align="center">Overall System Architecture</h3>
 
 <p align="center">
   <img src="images/SLBEF_system_architecture.png"
@@ -60,8 +59,6 @@ The application implements multiple security mechanisms to protect user accounts
 - **Role-Based Authorization:** Restricts access to API endpoints and application resources based on assigned user roles.
 - **HTTP-Only Cookie Storage:** Stores authentication tokens in HTTP-only cookies on the client application, preventing direct access through client-side JavaScript.
 - **Password Hashing:** Uses ASP.NET Core `PasswordHasher` to securely hash user passwords before storing them.
-<h3 align="center">Authentication and Authorization</h3>
-
 <p align="center">
   <img src="images/authentication_&_authorization_process.png"
        width="300"
