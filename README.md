@@ -60,7 +60,7 @@ The application implements multiple security mechanisms to protect user accounts
 - **HTTP-Only Cookie Storage:** Stores authentication tokens in HTTP-only cookies on the client application, preventing direct access through client-side JavaScript.
 - **Password Hashing:** Uses ASP.NET Core `PasswordHasher` to securely hash user passwords before storing them.
 <p align="center">
-  <img src="images/authentication_&_authorization_process.png"
+  <img src="images/authentication_&_authorization.png"
        width="300"
        alt="Authentication and Authorization Flow">
 </p>
