@@ -129,7 +129,7 @@ Endpoints are documented with **Swagger/OpenAPI** and were tested manually throu
     <td><img src="images/admin-dashboard.png" width="300"></td>
   </tr>
   <tr>
-    <td colspan="3" align="center"><strong>Document Management and Approval</strong></td>
+    <td colspan="3" align="center"><strong>Document Management and Approval ( Internal Officer)</strong></td>
   </tr>
   <tr>
     <td colspan="3" align="center">
