@@ -31,6 +31,17 @@ A decoupled web system designed for the Sri Lanka Bureau of Foreign Employment (
 - Foreign officers: search verified candidates by qualification
 ##  System Architecture
 Figure 1 presents the overall architecture of the system.
+<h3 align="center">Overall System Architecture</h3>
+
+<p align="center">
+  <img src="docs/images/system-architecture.png"
+       width="800"
+       alt="Overall System Architecture">
+</p>
+
+<p align="center">
+  <em>Figure 1. Overall architecture of the SLBFE Foreign Employment Management Portal.</em>
+</p>
 
 The solution consists of three projects, each responsible for a distinct part of the application:
 
@@ -41,19 +52,31 @@ The solution consists of three projects, each responsible for a distinct part of
 | `SLBFE.Shared` | Contains shared Data Transfer Objects (DTOs) and enumerations used by both applications. |
 
 The backend follows a **monolithic architecture**, organized into controllers, services, and data access components using Entity Framework Core and Microsoft SQL Server.
-
-## Security Design
-
-The application implements several security mechanisms to protect user accounts, API endpoints, and uploaded files.
+## Security
+The application implements multiple security mechanisms to protect user accounts, restrict access to application resources, and validate user-submitted data.
 
 ### Authentication and Authorization
 
-- **JWT Authentication:** Uses JSON Web Tokens to authenticate users.
-- **Role-Based Authorization:** Restricts access to application resources based on user roles.
-- **Password Hashing:** Uses ASP.NET Core `PasswordHasher` to securely hash user passwords.
-- **HTTP-Only Cookies:** Stores authentication tokens in HTTP-only cookies on the client application to prevent direct JavaScript access.
-- **Anti-Forgery Protection:** Applies anti-forgery tokens to selected sensitive operations to mitigate Cross-Site Request Forgery (CSRF) attacks.
-- **File Upload Validation:** Validates uploaded file types and enforces a maximum file size of 5 MB.
+- **JWT Authentication:** Uses JSON Web Tokens (JWT) to authenticate users and carry claims required for authorization.
+- **Role-Based Authorization:** Restricts access to API endpoints and application resources based on assigned user roles.
+- **HTTP-Only Cookie Storage:** Stores authentication tokens in HTTP-only cookies on the client application, preventing direct access through client-side JavaScript.
+- **Password Hashing:** Uses ASP.NET Core `PasswordHasher` to securely hash user passwords before storing them.
+<h3 align="center">Authentication and Authorization</h3>
+
+<p align="center">
+  <img src="docs/images/authentication-flow.png"
+       width="700"
+       alt="Authentication and Authorization Flow">
+</p>
+
+<p align="center">
+  <em>Figure 2. JWT-based authentication and role-based authorization workflow.</em>
+</p>
+
+### Application Security Measures
+
+- **Anti-Forgery Protection:** Uses anti-forgery tokens on selected sensitive operations to mitigate Cross-Site Request Forgery (CSRF) attacks.
+- **File Upload Validation:** Validates uploaded file types and enforces a maximum file size of 5 MB to reduce the risk of malicious or excessively large file uploads.
 
 ## Engineering Decisions
 
@@ -65,43 +88,34 @@ The following engineering decisions were made to improve maintainability, data i
 - **Entity Framework Core:** Maps C# objects to SQL Server tables, simplifying database operations and reducing the need for hand-written SQL queries.
 - **JWT Authentication:** Carries user claims, including roles, enabling the API to authenticate requests and enforce role-based authorization without maintaining server-side authentication sessions.
 
-## Security
-
-The application implements multiple security mechanisms to protect user accounts, restrict access to application resources, and validate user-submitted data.
-
-### Authentication and Authorization
-
-- **JWT Authentication:** Uses JSON Web Tokens (JWT) to authenticate users and carry claims required for authorization.
-- **Role-Based Authorization:** Restricts access to API endpoints and application resources based on assigned user roles.
-- **HTTP-Only Cookie Storage:** Stores authentication tokens in HTTP-only cookies on the client application, preventing direct access through client-side JavaScript.
-- **Password Hashing:** Uses ASP.NET Core `PasswordHasher` to securely hash user passwords before storing them.
-
-### Application Security Measures
-
-- **Anti-Forgery Protection:** Uses anti-forgery tokens on selected sensitive operations to mitigate Cross-Site Request Forgery (CSRF) attacks.
-- **File Upload Validation:** Validates uploaded file types and enforces a maximum file size of 5 MB to reduce the risk of malicious or excessively large file uploads.
-
-## Engineering Decisions
-
-- **Decoupling:** client and API are separate applications exchanging JSON.
-- **Soft deletion:** deactivation preserves records for audit and possible reactivation.
-- **Pagination:** verification queues are returned in manageable pages.
 
 ## API Documentation and Testing
 
 Endpoints are documented with Swagger/OpenAPI and were tested manually through Swagger UI, with database state checks.
 
-![Swagger UI](docs/images/swagger.png)
 
 ## Screenshots
 
-| Job Seeker Profile | Admin Dashboard |
-|---|---|
-| ![Profile](docs/images/profile.png) | ![Dashboard](docs/images/admin-dashboard.png) |
-
-**Document Approval**
-
-![Document approval](docs/images/document-approval.png)
+<table>
+  <tr>
+    <td align="center"><strong>Home Page</strong></td>
+    <td align="center"><strong>Job Seeker Profile</strong></td>
+    <td align="center"><strong>Admin Dashboard</strong></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/home.png" width="300"></td>
+    <td><img src="docs/images/profile.png" width="300"></td>
+    <td><img src="docs/images/admin-dashboard.png" width="300"></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center"><strong>Document Management and Approval</strong></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center">
+      <img src="docs/images/document-approval.png" width="600">
+    </td>
+  </tr>
+</table>
 
 ## Core API Endpoints
 
