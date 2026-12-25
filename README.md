@@ -23,12 +23,12 @@
 ![OpenAPI](https://img.shields.io/badge/OpenAPI-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 ## Project Overview
-A decoupled web system designed for the Sri Lanka Bureau of Foreign Employment (SLBFE) that replaces a legacy web architecture scenario with a RESTful API and a separate consumer web application.
+A **decoupled web system** designed for the Sri Lanka Bureau of Foreign Employment (SLBFE) that replaces a legacy web architecture scenario with a **RESTful AP**I and a separate consumer web application.
 ## Key Features
-- Job seekers: manage profiles, location, emergency contacts, qualifications and documents
-- Internal officers: verify accounts, review documents, search by National ID and deactivate accounts
-- Administrators: approve internal and foreign officers
-- Foreign officers: search verified candidates by qualification
+- **Job seekers:** manage profiles, location, emergency contacts, qualifications and documents
+- **Internal officers:** verify accounts, review documents, search by National ID and deactivate accounts
+- **Administrators:** approve internal and foreign officers
+- **Foreign officers:** search verified candidates by qualification
 ##  System Architecture
 Figure 1 presents the overall architecture of the system.
 
@@ -87,7 +87,7 @@ The following engineering decisions were made to improve maintainability, data i
 
 ## API Documentation and Testing
 
-Endpoints are documented with Swagger/OpenAPI and were tested manually through Swagger UI, with database state checks.
+Endpoints are documented with **Swagger/OpenAPI** and were tested manually through Swagger UI, with database state checks.
 <h3 align="center">API Documentation and Testing</h3>
 
 <table>
