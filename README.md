@@ -88,17 +88,32 @@ The following engineering decisions were made to improve maintainability, data i
 ## API Documentation and Testing
 
 Endpoints are documented with Swagger/OpenAPI and were tested manually through Swagger UI, with database state checks.
-<h3 align="center">Swagger API Documentation</h3>
+<h3 align="center">API Documentation and Testing</h3>
 
-<p align="center">
-  <img src="images/SwaggerUI.png"
-       width="750"
-       alt="Swagger API Documentation Overview">
-</p>
-
-<p align="center">
-  <em>Figure 3. API endpoint documentation using Swagger UI.</em>
-</p>
+<table>
+  <tr>
+    <td align="center">
+      <strong>Swagger API Documentation</strong>
+    </td>
+    <td align="center">
+      <strong>API Testing</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="images/swagger.png"
+           width="420"
+           height="600"
+           alt="Swagger API Documentation">
+    </td>
+    <td align="center">
+      <img src="images/APItesting.png"
+           width="420"
+           height="600"
+           alt="API Testing">
+    </td>
+  </tr>
+</table>
 
 ## Screenshots
 
